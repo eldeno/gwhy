@@ -1,0 +1,45 @@
+---
+import { url } from '../url';
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import { CATEGORIES, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 3);
+---
+
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>{SITE_TITLE}</h1>
+			<p>{SITE_DESCRIPTION}.</p>
+			<p>
+				{CATEGORIES.map((c) => (
+					<a href={url(`/categoria/${c}/`)} style="margin-right: 1em">{c}</a>
+				))}
+			</p>
+			<h3>Posts recentes</h3>
+			{posts.map((post) => (
+				<article>
+					<h4><a href={url(`/blog/${post.id}/`)}>{post.data.title}</a></h4>
+					<p>
+						{post.data.category} · <FormattedDate date={post.data.pubDate} />
+						<br />
+						{post.data.description}
+					</p>
+				</article>
+			))}
+			<p><a href={url('/blog/')}>Ver todos os posts</a></p>
+		</main>
+		<Footer />
+	</body>
+</html>
